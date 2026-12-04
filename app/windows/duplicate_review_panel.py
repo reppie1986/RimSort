@@ -57,6 +57,7 @@ class DuplicateReviewPanel(QWidget):
         active_keys: Callable[[], set[str]],
     ) -> None:
         super().__init__()
+        self.setObjectName("duplicateModsPanel")
         self.metadata_controller = metadata_controller
         self.active_keys = active_keys
         self.groups: dict[str, DuplicateGroup] = {}
@@ -140,6 +141,7 @@ class DuplicateReviewPanel(QWidget):
         self.tree.setColumnWidth(6, 190)
         layout.addWidget(self.tree, 1)
         self.details = QPlainTextEdit()
+        self.details.setObjectName("RunnerPanelText")
         self.details.setReadOnly(True)
         self.details.setMaximumHeight(155)
         layout.addWidget(self.details)
