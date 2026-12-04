@@ -2807,6 +2807,10 @@ Manage mods installed from GitHub releases.</source>
         <source>Reset Mod Colors</source>
         <translation>모드 색상을 초기화합니다</translation>
     </message>
+    <message>
+        <source>Duplicate Review</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MenuBarController</name>
@@ -6604,6 +6608,176 @@ The following table displays Workshop mods available for update from Steam.</sou
     <message>
         <location filename="../app/utils/generic.py" line="485"/>
         <source>The selected path does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DuplicateReviewPanel</name>
+    <message>
+        <source>RimSort - Duplicate Review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review choices only. No files, subscriptions, active list or load priorities are changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search name, package ID or path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workshop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Groups with inactive copies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hide resolved groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name A-Z</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name Z-A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority: investigate first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority: easy first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished">이름</translation>
+    </message>
+    <message>
+        <source>Grouped because</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Priority</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Source</source>
+        <translation type="unfinished">원천</translation>
+    </message>
+    <message>
+        <source>Activity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Declared versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Path</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Prefer this copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Apply review to selected groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh view</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reviewed / resolved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore duplicate for review</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Needs investigation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unreviewed / metadata changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preferred: {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Easy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Investigate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same package ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Same Workshop ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active context</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inactive</source>
+        <translation type="unfinished">비활성화</translation>
+    </message>
+    <message>
+        <source>{0} hidden matching copies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{0} groups shown / {1} known groups</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Content not compared. Priority is queue ordering, not a compatibility or security verdict.
+All matching copies, including hidden sources:
+{0}
+Preferences do not activate copies. Reviews reopen on membership or observed metadata changes; asset contents are not monitored.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Select one specific copy to prefer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>View settings could not be saved</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

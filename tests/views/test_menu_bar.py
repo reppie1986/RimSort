@@ -5,8 +5,10 @@ from unittest.mock import MagicMock, patch
 import pytest
 from PySide6.QtCore import QCoreApplication, QObject
 from PySide6.QtWidgets import QApplication, QMenuBar
+from pytestqt.qtbot import QtBot
 
 from app.controllers.menu_bar_controller import MenuBarController
+from app.utils.event_bus import EventBus
 from app.views.menu_bar import MenuBar
 
 pytestmark = pytest.mark.usefixtures("mock_metadata_controller")
@@ -24,6 +26,19 @@ def menu_bar_instance(
     qt_menu_bar = QMenuBar()
     menu_bar = MenuBar(qt_menu_bar, mock_settings_controller.settings)
     return menu_bar
+
+
+def test_duplicate_review_action_dispatches_event(
+    menu_bar_instance: MenuBar,
+    mock_settings_controller: MagicMock,
+    qtbot: QtBot,
+    fresh_event_bus: None,
+) -> None:
+    controller = MenuBarController(
+        menu_bar_instance, mock_settings_controller.settings, lambda: None
+    )
+    with qtbot.waitSignal(EventBus().do_open_duplicate_review, timeout=1000):
+        controller.menu_bar.duplicate_review_action.trigger()
 
 
 class TestMenuBarUpdateMenuCreation:

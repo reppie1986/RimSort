@@ -3,7 +3,7 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import QObject
+from PySide6.QtCore import QCoreApplication, QObject
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMenu, QMenuBar
 
@@ -78,6 +78,7 @@ class MenuBar(QObject):
         self.wiki_action: QAction
         self.github_action: QAction
         self.show_translation_status_action: QAction
+        self.duplicate_review_action: QAction
         self.auto_add_translations_action: QAction
         self.check_for_updates_action: QAction | None = None
         self.check_for_updates_on_startup_action: QAction | None = None
@@ -298,6 +299,10 @@ class MenuBar(QObject):
             QMenu: The created "View" menu.
         """
         view_menu = self.menu_bar.addMenu(self.tr("View"))
+        self.duplicate_review_action = self._add_action(
+            view_menu,
+            QCoreApplication.translate("MenuBar", "Duplicate Review"),
+        )
         self.show_translation_status_action = self._add_action(
             view_menu, self.tr("Show Translation Status"), checkable=True
         )

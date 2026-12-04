@@ -109,6 +109,7 @@ from app.views.mods_panel import (
 from app.views.settings_dialog import SettingsDialog
 from app.views.task_progress_window import TaskProgressWindow
 from app.windows.duplicate_mods_panel import DuplicateModsPanel
+from app.windows.duplicate_review_panel import DuplicateReviewPanel
 from app.windows.ignore_json_editor import IgnoreJsonEditor
 from app.windows.missing_dependencies_dialog import MissingDependenciesDialog
 from app.windows.missing_mod_properties_panel import MissingModPropertiesPanel
@@ -218,6 +219,8 @@ class MainContent(QObject):
         self.main_layout.addWidget(self.main_splitter)
 
     def _connect_signals(self) -> None:
+        self.duplicate_review_panel: DuplicateReviewPanel | None = None
+        EventBus().do_open_duplicate_review.connect(self._open_duplicate_review)
         EventBus().settings_have_changed.connect(self._on_settings_have_changed)
         EventBus().do_check_for_application_update.connect(self._do_check_for_update)
         EventBus().do_open_mod_list.connect(self._do_import_list_file_xml)
@@ -704,6 +707,26 @@ class MainContent(QObject):
         # Recalculate warnings for both lists
         # self.mods_panel.active_mods_list.recalculate_warnings_signal.emit()
         # self.mods_panel.inactive_mods_list.recalculate_warnings_signal.emit()
+
+    def _open_duplicate_review(self) -> None:
+        if (
+            self.duplicate_review_panel is not None
+            and self.duplicate_review_panel.isVisible()
+        ):
+            self.duplicate_review_panel.raise_()
+            self.duplicate_review_panel.activateWindow()
+            return
+        try:
+            panel = DuplicateReviewPanel(
+                self.metadata_controller,
+                lambda: set(self.mods_panel.active_mods_list.paths),
+            )
+        except (OSError, ValueError) as exc:
+            logger.error(f"Cannot open duplicate review: {exc}")
+            return
+        self.duplicate_review_panel = panel
+        self.window_manager.register(panel)
+        panel.show()
 
     def __duplicate_mods_prompt(self) -> None:
         """

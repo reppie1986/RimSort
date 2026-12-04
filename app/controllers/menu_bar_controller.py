@@ -160,6 +160,9 @@ class MenuBarController(QObject):
         )
 
         # View menu
+        self.menu_bar.duplicate_review_action.triggered.connect(
+            EventBus().do_open_duplicate_review.emit
+        )
         self.menu_bar.show_translation_status_action.toggled.connect(
             EventBus().do_toggle_translation_status.emit
         )
