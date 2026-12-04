@@ -3958,6 +3958,14 @@ Um mod alternativo atualizado é recomendado:
         <source>{padding}{count} new</source>
         <translation>{padding}{count} novo(s)</translation>
     </message>
+    <message>
+        <source>Duplicates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only inactive mods with another installed copy of the same package ID.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ModsPanelController</name>

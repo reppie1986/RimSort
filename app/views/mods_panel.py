@@ -12,6 +12,7 @@ from typing import Any, cast
 from loguru import logger
 from platformdirs import PlatformDirs
 from PySide6.QtCore import (
+    QCoreApplication,
     QEvent,
     QItemSelection,
     QKeyCombination,
@@ -91,6 +92,7 @@ from app.utils.aux_db_utils import (
     auxdb_update_mod_color,
 )
 from app.utils.constants import (
+    DEFAULT_MISSING_PACKAGEID,
     KNOWN_MOD_REPLACEMENTS,
 )
 from app.utils.custom_list_widget_item import CustomListWidgetItem
@@ -4678,6 +4680,24 @@ class ModsPanel(QWidget):
             )
         )
 
+        self.inactive_duplicates_only_button = QToolButton()
+        self.inactive_duplicates_only_button.setObjectName("MainUI")
+        self.inactive_duplicates_only_button.setCheckable(True)
+        self.inactive_duplicates_only_button.setText(
+            QCoreApplication.translate("ModsPanel", "Duplicates")
+        )
+        self.inactive_duplicates_only_button.setToolTip(
+            QCoreApplication.translate(
+                "ModsPanel",
+                "Show only inactive mods with another installed copy of the same package ID.",
+            )
+        )
+        self.inactive_duplicates_only_button.toggled.connect(
+            lambda: self.signal_search_and_filters(
+                list_type="Inactive", pattern=self.inactive_mods_search.text()
+            )
+        )
+
         # Кнопка показа тегов
         self.inactive_mods_show_tags_button = QToolButton()
         self.inactive_mods_show_tags_button.setCheckable(True)
@@ -4752,6 +4772,7 @@ class ModsPanel(QWidget):
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_search, 45)
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_search_filter, 70)
         self.inactive_mods_search_layout.addWidget(self.inactive_filter_button)
+        self.inactive_mods_search_layout.addWidget(self.inactive_duplicates_only_button)
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_show_tags_button)
         self.inactive_mods_search_layout.addWidget(
             self.inactive_mods_search_mode_filter_button
@@ -5112,6 +5133,7 @@ class ModsPanel(QWidget):
             self.active_filter_button.filter_panel.clear()
         elif list_type == "Inactive":
             self.inactive_filter_button.filter_panel.clear()
+            self.inactive_duplicates_only_button.setChecked(False)
         self.signal_clear_search(list_type=list_type)
 
     def on_mod_created(self, uuid: str) -> None:
@@ -5329,7 +5351,21 @@ class ModsPanel(QWidget):
             raise NotImplementedError(f"Unknown list type: {list_type}")
 
         # Compute whether any filters are active
-        filters_active = bool(fs.has_active_filters() or pattern)
+        duplicates_only = (
+            list_type == "Inactive" and self.inactive_duplicates_only_button.isChecked()
+        )
+        duplicate_paths = (
+            {
+                path
+                for package_id, paths in self.metadata_controller.packageid_to_paths.items()
+                if len(paths) > 1
+                and package_id not in {DEFAULT_MISSING_PACKAGEID, "invalid.mod", ""}
+                for path in paths
+            }
+            if duplicates_only
+            else set()
+        )
+        filters_active = bool(fs.has_active_filters() or pattern or duplicates_only)
 
         # Evaluate the search filter state for the list
         search_filter = None
@@ -5492,7 +5528,11 @@ class ModsPanel(QWidget):
                     item_filtered = True
 
             # Check if the item should be filtered or hidden based on filter state
-            if filter_state:
+            duplicate_filtered = duplicates_only and uuid not in duplicate_paths
+            if duplicate_filtered:
+                item_filtered = True
+                item.setSelected(False)
+            if filter_state or duplicate_filtered:
                 item.setHidden(item_filtered)
                 if item_filtered:
                     item_data["hidden_by_filter"] = True

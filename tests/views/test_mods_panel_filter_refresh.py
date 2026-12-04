@@ -101,6 +101,90 @@ def _sort_inactive(panel: ModsPanel, qtbot: QtBot, action: str) -> None:
         )
 
 
+def _duplicate_pair(panel: ModsPanel) -> None:
+    metadata = panel.metadata_controller
+    assert isinstance(metadata, MagicMock)
+    mods = list(metadata.mods_metadata.values())
+    mods[2].package_id = mods[0].package_id
+    metadata.packageid_to_paths = {
+        str(mods[0].package_id): {mods[0].uuid, mods[2].uuid},
+        str(mods[1].package_id): {mods[1].uuid},
+    }
+
+
+def _visible_inactive(panel: ModsPanel) -> set[str]:
+    mod_list = panel.inactive_mods_list
+    return {
+        Path(mod_list.paths[row]).name
+        for row in range(mod_list.count())
+        if not mod_list.item(row).isHidden()
+    }
+
+
+@pytest.mark.parametrize("highlight_search", [False, True])
+def test_duplicates_toggle_filters_existing_list_without_search(
+    search_panel: ModsPanel, highlight_search: bool
+) -> None:
+    panel = search_panel
+    _duplicate_pair(panel)
+    if highlight_search:
+        panel.on_inactive_mods_mode_filter_toggle()
+    panel.inactive_mods_list.item(0).setSelected(True)
+    panel.inactive_mods_list.item(1).setSelected(True)
+    paths = panel.inactive_mods_list.paths.copy()
+    panel.inactive_duplicates_only_button.click()
+    assert panel.inactive_mods_search.text() == ""
+    assert _visible_inactive(panel) == {"alpha", "gamma"}
+    assert panel.inactive_mods_list.paths == paths
+    assert panel.inactive_mods_list.item(0).isSelected()
+    assert not panel.inactive_mods_list.item(1).isSelected()
+    assert panel.inactive_mods_label.text() == "Inactive [2/3]"
+    assert all(
+        not panel.active_mods_list.item(row).isHidden()
+        for row in range(panel.active_mods_list.count())
+    )
+    panel.inactive_duplicates_only_button.click()
+    assert _visible_inactive(panel) == {"alpha", "beta", "gamma"}
+
+
+@pytest.mark.parametrize("sort_action", ["direction", "key", "folder_size"])
+def test_duplicates_toggle_combines_with_existing_filters_and_survives_sort(
+    search_panel: ModsPanel, qtbot: QtBot, sort_action: str
+) -> None:
+    panel = search_panel
+    _duplicate_pair(panel)
+    panel.inactive_duplicates_only_button.click()
+    panel.inactive_mods_search.setText("gamma")
+    assert _visible_inactive(panel) == {"gamma"}
+    panel.inactive_mods_search.clear()
+    filters = panel.inactive_filter_button.filter_panel
+    for source, checkbox in filters._source_checkboxes.items():
+        checkbox.setChecked(source == "local")
+    assert _visible_inactive(panel) == {"alpha"}
+    _sort_inactive(panel, qtbot, sort_action)
+    assert _visible_inactive(panel) == {"alpha"}
+    assert panel.inactive_duplicates_only_button.isChecked()
+    panel.reset_all_filters_and_search("Inactive")
+    assert not panel.inactive_duplicates_only_button.isChecked()
+    assert _visible_inactive(panel) == {"alpha", "beta", "gamma"}
+
+
+def test_duplicates_toggle_rechecks_identity_map_after_refresh(
+    search_panel: ModsPanel,
+) -> None:
+    panel = search_panel
+    _duplicate_pair(panel)
+    panel.inactive_duplicates_only_button.click()
+    assert _visible_inactive(panel) == {"alpha", "gamma"}
+    metadata = panel.metadata_controller
+    assert isinstance(metadata, MagicMock)
+    metadata.packageid_to_paths = {
+        str(mod.package_id): {mod.uuid} for mod in metadata.mods_metadata.values()
+    }
+    panel._apply_search_and_filters("Inactive", "")
+    assert _visible_inactive(panel) == set()
+
+
 @pytest.mark.parametrize("list_type", ["Active", "Inactive"])
 @pytest.mark.parametrize("field", ["PackageId", "Author(s)"])
 @pytest.mark.parametrize("hide", [True, False])

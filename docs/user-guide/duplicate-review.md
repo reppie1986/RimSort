@@ -7,6 +7,21 @@ permalink: user-guide/duplicate-review
 
 # Duplicate Review
 
+## Duplicates in the normal list
+
+Click **Duplicates** above the inactive list to show only mods with another
+installed copy of the same package ID. No search text is required. The entries
+stay in the normal list, with its usual selection, detail panel and actions.
+
+Search and source filters can narrow that view further. The duplicate filter
+survives sorting; turn it off to restore the normal view, or use reset all filters.
+Singletons are hidden even in search-highlight mode. Selected matching entries
+remain selected; excluded singletons are deselected. The active list is unchanged.
+
+Shared package IDs identify copy candidates, not byte-identical content.
+
+## Optional review window
+
 Open **View > Duplicate Review** to review existing Workshop and Local copies
 without changing their files, subscriptions, active list or load priorities.
 The existing duplicate-removal popup retains its behavior.
