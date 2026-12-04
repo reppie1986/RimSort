@@ -34,6 +34,7 @@ class EventBus(QObject):
     do_export_mod_list_to_rentry = Signal()
     do_open_modlist_history = Signal()
     do_open_duplicate_review = Signal()
+    do_preserve_to_holding = Signal(list)
 
     # Shortcuts submenu signals
     do_open_app_directory = Signal()

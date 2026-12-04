@@ -14,6 +14,7 @@ from app.models.metadata.metadata_structure import (
 )
 from app.models.settings import Settings
 from app.sort.mod_sorting import ModsPanelSortKey
+from app.utils.event_bus import EventBus
 from app.views.mods_panel import ModsPanel
 
 
@@ -183,6 +184,67 @@ def test_duplicates_toggle_rechecks_identity_map_after_refresh(
     }
     panel._apply_search_and_filters("Inactive", "")
     assert _visible_inactive(panel) == set()
+
+
+@pytest.mark.parametrize("sort_action", ["direction", "key", "folder_size"])
+@pytest.mark.parametrize("highlight", [False, True])
+def test_version_toggle_uses_existing_checks_combines_and_survives_sort(
+    search_panel: ModsPanel, qtbot: QtBot, sort_action: str, highlight: bool
+) -> None:
+    panel = search_panel
+    metadata = panel.metadata_controller
+    assert isinstance(metadata, MagicMock)
+    metadata.game_version = "1.7.5028"
+    metadata.metadata_mediator.no_version_warning = {}
+    for path, mod in metadata.mods_metadata.items():
+        mod.supported_versions = {"1.7" if Path(path).name == "beta" else "1.6"}
+    metadata.is_version_mismatch.side_effect = lambda path: (
+        MetadataController.is_version_mismatch(metadata, path)
+    )
+    if highlight:
+        panel.on_inactive_mods_mode_filter_toggle()
+    original_active = panel.active_mods_list.paths.copy()
+    panel.inactive_mods_list.item(1).setSelected(True)
+    panel.inactive_version_mismatch_button.click()
+    assert _visible_inactive(panel) == {"alpha", "gamma"}
+    assert not panel.inactive_mods_list.item(1).isSelected()
+    assert panel.inactive_mods_label.text() == "Inactive [2/3]"
+    _sort_inactive(panel, qtbot, sort_action)
+    assert _visible_inactive(panel) == {"alpha", "gamma"}
+    assert panel.inactive_version_mismatch_button.isChecked()
+    _duplicate_pair(panel)
+    panel.inactive_duplicates_only_button.click()
+    assert _visible_inactive(panel) == {"alpha", "gamma"}
+    if not highlight:
+        panel.inactive_mods_search.setText("gamma")
+        assert _visible_inactive(panel) == {"gamma"}
+        panel.inactive_mods_search.clear()
+    metadata.metadata_mediator.no_version_warning = {"example.alpha": True}
+    panel._apply_search_and_filters("Inactive", "")
+    assert _visible_inactive(panel) == set()  # Both copies have the exempted ID.
+    assert panel.active_mods_list.paths == original_active
+    assert all(
+        not panel.active_mods_list.item(row).isHidden()
+        for row in range(panel.active_mods_list.count())
+    )
+    panel.reset_all_filters_and_search("Inactive")
+    assert not panel.inactive_version_mismatch_button.isChecked()
+    assert _visible_inactive(panel) == {"alpha", "beta", "gamma"}
+
+
+def test_holding_action_only_emits_visible_selected_inactive_copies(
+    search_panel: ModsPanel, qtbot: QtBot
+) -> None:
+    panel = search_panel
+    panel.inactive_mods_list.selectAll()
+    hidden = panel.inactive_mods_list.item(1)
+    hidden.setHidden(True)
+    with qtbot.waitSignal(EventBus().do_preserve_to_holding) as signal:
+        panel.inactive_mods_list.preserve_selected_in_holding()
+    assert signal.args is not None
+    assert {Path(path).name for path in signal.args[0]} == {"alpha", "gamma"}
+    with qtbot.assertNotEmitted(EventBus().do_preserve_to_holding):
+        panel.active_mods_list.preserve_selected_in_holding()
 
 
 @pytest.mark.parametrize("list_type", ["Active", "Inactive"])

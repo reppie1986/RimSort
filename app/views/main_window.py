@@ -42,6 +42,7 @@ from app.utils.window_launch_state import apply_window_launch_state
 from app.views.acf_log_reader import AcfLogReader
 from app.views.dialogue import BinaryChoiceDialog
 from app.views.file_search_dialog import FileSearchDialog
+from app.views.holding_panel import HoldingPanel
 from app.views.main_content_panel import MainContent
 from app.views.menu_bar import MenuBar
 from app.views.player_log_tab import PlayerLogTab
@@ -206,6 +207,20 @@ class MainWindow(QMainWindow):
         self.troubleshooting_layout.addWidget(self.troubleshooting_dialog)
         self.tab_widget.addTab(self.troubleshooting_tab, self.tr("Troubleshooting"))
 
+        self.holding_panel = HoldingPanel(
+            self.metadata_controller,
+            lambda: set(self.main_content_panel.mods_panel.active_mods_list.paths),
+            self._acquire_holding_steam,
+            self._release_holding_steam,
+        )
+        self.tab_widget.addTab(
+            self.holding_panel, QCoreApplication.translate("MainWindow", "Holding")
+        )
+        self.holding_panel.busy_changed.connect(
+            lambda busy: self.run_button.setEnabled(not busy)
+        )
+        EventBus().do_preserve_to_holding.connect(self._preserve_to_holding)
+
         # Save button flashing animation
         self.save_button_flashing_animation = QTimer()
         self.save_button_flashing_animation.timeout.connect(
@@ -299,12 +314,20 @@ class MainWindow(QMainWindow):
                     or self.main_content_panel.can_restore
                 )
             )
+        holding = getattr(self, "holding_panel", None)
+        if enable and holding is not None:
+            holding._set_busy_controls(holding.busy())
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Clean up child windows and resources before closing.
 
         :param event: The close event to handle.
         """
+        holding = getattr(self, "holding_panel", None)
+        if holding is not None and holding.busy():
+            holding.finish_then(self.close)
+            event.ignore()
+            return
         # Abort any in-progress metadata scanning so background threads stop
         self.metadata_controller.is_abort_requested = True
 
@@ -397,6 +420,10 @@ class MainWindow(QMainWindow):
 
     def _switch_to_instance(self, instance: str) -> None:
         """Switch to a different instance."""
+        holding = getattr(self, "holding_panel", None)
+        if holding is not None and holding.busy():
+            holding.finish_then(partial(self._switch_to_instance, instance))
+            return
         self.main_content_panel.clear_restore_snapshot()
         self.shutdown_watchdog()
         # Set current instance
@@ -411,6 +438,19 @@ class MainWindow(QMainWindow):
         self.main_content_panel._insert_data_into_lists([], [])
         # Initialize content
         self.initialize_content(is_initial=False)
+
+    def _acquire_holding_steam(self) -> bool:
+        if self.main_content_panel.steamworks_in_use:
+            return False
+        self.main_content_panel.steamworks_in_use = True
+        return True
+
+    def _release_holding_steam(self) -> None:
+        self.main_content_panel.steamworks_in_use = False
+
+    def _preserve_to_holding(self, paths: list[str]) -> None:
+        self.tab_widget.setCurrentWidget(self.holding_panel)
+        self.holding_panel.enqueue(paths)
 
     def __set_window_title(self, instance: str) -> None:
         """

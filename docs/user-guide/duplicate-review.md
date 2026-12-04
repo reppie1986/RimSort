@@ -20,6 +20,49 @@ remain selected; excluded singletons are deselected. The active list is unchange
 
 Shared package IDs identify copy candidates, not byte-identical content.
 
+## Version mismatches in the normal list
+
+Click **Version mismatches** beside **Duplicates** to show inactive copies that
+RimSort flags for a game version mismatch. It uses the same version checks and
+warning exemptions as the existing warnings, including soft warnings on 1.7.
+A mismatch is a review candidate, not a verdict that the mod is broken.
+
+Both toggles can be combined with search and source filters. Sorting preserves
+the selection of filters; reset all filters clears both toggles. The active list
+and actual installed files are unchanged.
+
+## Preserve selected copies in Holding
+
+Select inactive entries in the normal list, right-click and choose
+**Move to Holding + unsubscribe…**. Only visible selected copies are included.
+The **Holding** tab previews the exact sources and destinations before starting
+a background batch. The default destination is **Rimworld Holding** beside the
+Workshop `294100` directory; you can choose a separate folder.
+
+Every selected directory is copied in full, including hidden files and empty
+folders. Source and retained contents are checked by size and SHA-256 before
+the batch removes a local original or requests a Workshop unsubscribe.
+Existing Holding directories are never overwritten. Active copies, running
+RimWorld processes, links and overlapping live mod roots are rejected.
+
+Holding copies have their own storage-only catalogue. They are excluded from
+normal lists, activation and dependency resolution. Their files and original
+identity are preserved for reference. **Open selected folder** opens a copy
+without installing it. A local copy carrying a Workshop ID remains a local
+transfer; only copies under the configured Workshop root are unsubscribed.
+
+Steam runs in a separate worker. A request is confirmed only when the item is
+absent from both the subscription list and subscribed-state flag. Original
+Workshop files may remain until Steam completes its cleanup. An unconfirmed
+request is shown as unconfirmed, with the verified Holding copy retained.
+
+Cancel stops pending work; submitted Steam requests may still complete. Batch
+journals persist per instance in RimSort's data directory. Nothing resumes
+automatically after restart. **Retry selected unsubscribe** explicitly retries
+verified Workshop records after rechecking the retained files. Failed or
+interrupted local moves show a recovery path in the details when applicable.
+Closing RimSort waits for the worker to stop; it never discards retained copies.
+
 ## Optional review window
 
 Open **View > Duplicate Review** to review existing Workshop and Local copies
@@ -57,6 +100,6 @@ changes. Asset contents are not monitored or hashed by this view.
 
 ## Scope
 
-This is milestone A1. Named browse-only directories are A2. Replacement
-authoring, Holding transfers, unsubscribing, comments and AI analysis follow
-separately. No new mutation controls are included in Duplicate Review.
+The optional Duplicate Review window remains nondestructive. Holding transfers
+are initiated separately from the normal inactive list. Replacement authoring,
+comments and AI analysis remain outside these features.

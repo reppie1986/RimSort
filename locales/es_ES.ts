@@ -2574,6 +2574,10 @@ Manage mods installed from GitHub releases.</source>
         <source>RimSort {version} is available. Click to update.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Holding</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MenuBar</name>
@@ -3954,6 +3958,18 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Show only inactive mods with another installed copy of the same package ID.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version mismatches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show only inactive mods with a game version mismatch, using RimSort&apos;s version checks and warning exemptions.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Move to Holding + unsubscribe…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6784,6 +6800,140 @@ Preferences do not activate copies. Reviews reopen on membership or observed met
     </message>
     <message>
         <source>View settings could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HoldingPanel</name>
+    <message>
+        <source>Holding is storage only. These copies are excluded from normal mod lists, activation and dependency resolution.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose Holding folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh Holding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open selected folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retry selected unsubscribe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel pending work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod</source>
+        <translation type="unfinished">Modificación</translation>
+    </message>
+    <message>
+        <source>Declared versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Original source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holding copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No Holding batch is running.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Queued / interrupted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copying / interrupted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy verified; original retained</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Local copy moved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsubscribe pending / interrupted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsubscribe requested / interrupted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steam subscription absent; copy retained</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unsubscribe unconfirmed; copy retained</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interrupted; inspect details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed; inspect details</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Existing Holding folder; no transfer record</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holding could not be read: {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workshop ID: {0}
+Recovery path: {1}
+Details: {2}
+Steam may leave original files until its cleanup completes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Holding transfer could not start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preserve selected mods in Holding</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preserve {0} selected copies? Workshop copies will be verified before unsubscribe; local originals will be removed only after verification.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review the exact sources and destinations in Show Details. Holding copies stay outside the normal mod list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{0}: {1}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Batch stopped: {0}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping pending work. Submitted Steam requests may still complete; retained copies are kept.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

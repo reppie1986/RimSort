@@ -12,6 +12,19 @@ from tests.views.conftest import make_stub_main_window
 class TestMainWindowCloseEvent:
     """Test that closeEvent closes child windows."""
 
+    def test_close_waits_for_holding_worker(
+        self, qapp: object, mock_metadata_controller: MagicMock
+    ) -> None:
+        window = make_stub_main_window(mock_metadata_controller)
+        holding = MagicMock()
+        holding.busy.return_value = True
+        window.holding_panel = holding
+        event = QCloseEvent()
+        window.closeEvent(event)
+        assert not event.isAccepted()
+        holding.finish_then.assert_called_once()
+        window.main_content_panel.close_child_windows.assert_not_called()  # type: ignore[attr-defined]
+
     def test_close_event_calls_close_child_windows(
         self,
         qapp: object,

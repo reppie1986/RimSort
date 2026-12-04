@@ -1769,6 +1769,20 @@ class ModListWidget(QListWidget):
         dialog.setLayout(layout)
         dialog.exec()
 
+    def preserve_selected_in_holding(self) -> None:
+        if self.list_type != "Inactive":
+            return
+        EventBus().do_preserve_to_holding.emit(
+            [
+                item.data(Qt.ItemDataRole.UserRole).path
+                for item in self.selectedItems()
+                if not item.isHidden()
+                and not getattr(
+                    item.data(Qt.ItemDataRole.UserRole), "is_divider", False
+                )
+            ]
+        )
+
     def eventFilter(self, object: QObject, event: QEvent) -> bool:
         """
         https://doc.qt.io/qtforpython/overviews/eventsandfilters.html
@@ -2275,8 +2289,19 @@ class ModListWidget(QListWidget):
                 add_divider_action.setText(self.tr("Add divider here"))
                 context_menu.addAction(add_divider_action)
             # Execute QMenu and return it's ACTION
+            holding_action = None
+            if self.list_type == "Inactive":
+                context_menu.addSeparator()
+                holding_action = context_menu.addAction(
+                    QCoreApplication.translate(
+                        "ModsPanel", "Move to Holding + unsubscribe…"
+                    )
+                )
             action = context_menu.exec_(self.mapToGlobal(pos_local))
             if action:  # Handle the action for all selected items
+                if action == holding_action:
+                    self.preserve_selected_in_holding()
+                    return True
                 if action == add_divider_action:
                     row = self.row(item)
                     name, ok = QInputDialog.getText(
@@ -4680,22 +4705,19 @@ class ModsPanel(QWidget):
             )
         )
 
-        self.inactive_duplicates_only_button = QToolButton()
-        self.inactive_duplicates_only_button.setObjectName("MainUI")
-        self.inactive_duplicates_only_button.setCheckable(True)
-        self.inactive_duplicates_only_button.setText(
-            QCoreApplication.translate("ModsPanel", "Duplicates")
-        )
-        self.inactive_duplicates_only_button.setToolTip(
+        self.inactive_duplicates_only_button = self._inactive_review_button(
+            QCoreApplication.translate("ModsPanel", "Duplicates"),
             QCoreApplication.translate(
                 "ModsPanel",
                 "Show only inactive mods with another installed copy of the same package ID.",
-            )
+            ),
         )
-        self.inactive_duplicates_only_button.toggled.connect(
-            lambda: self.signal_search_and_filters(
-                list_type="Inactive", pattern=self.inactive_mods_search.text()
-            )
+        self.inactive_version_mismatch_button = self._inactive_review_button(
+            QCoreApplication.translate("ModsPanel", "Version mismatches"),
+            QCoreApplication.translate(
+                "ModsPanel",
+                "Show only inactive mods with a game version mismatch, using RimSort's version checks and warning exemptions.",
+            ),
         )
 
         # Кнопка показа тегов
@@ -4773,6 +4795,9 @@ class ModsPanel(QWidget):
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_search_filter, 70)
         self.inactive_mods_search_layout.addWidget(self.inactive_filter_button)
         self.inactive_mods_search_layout.addWidget(self.inactive_duplicates_only_button)
+        self.inactive_mods_search_layout.addWidget(
+            self.inactive_version_mismatch_button
+        )
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_show_tags_button)
         self.inactive_mods_search_layout.addWidget(
             self.inactive_mods_search_mode_filter_button
@@ -5134,7 +5159,21 @@ class ModsPanel(QWidget):
         elif list_type == "Inactive":
             self.inactive_filter_button.filter_panel.clear()
             self.inactive_duplicates_only_button.setChecked(False)
+            self.inactive_version_mismatch_button.setChecked(False)
         self.signal_clear_search(list_type=list_type)
+
+    def _inactive_review_button(self, label: str, tooltip: str) -> QToolButton:
+        button = QToolButton()
+        button.setObjectName("MainUI")
+        button.setCheckable(True)
+        button.setText(label)
+        button.setToolTip(tooltip)
+        button.toggled.connect(
+            lambda: self.signal_search_and_filters(
+                list_type="Inactive", pattern=self.inactive_mods_search.text()
+            )
+        )
+        return button
 
     def on_mod_created(self, uuid: str) -> None:
         self.inactive_mods_list.append_new_item(uuid)
@@ -5354,6 +5393,10 @@ class ModsPanel(QWidget):
         duplicates_only = (
             list_type == "Inactive" and self.inactive_duplicates_only_button.isChecked()
         )
+        mismatches_only = (
+            list_type == "Inactive"
+            and self.inactive_version_mismatch_button.isChecked()
+        )
         duplicate_paths = (
             {
                 path
@@ -5365,7 +5408,9 @@ class ModsPanel(QWidget):
             if duplicates_only
             else set()
         )
-        filters_active = bool(fs.has_active_filters() or pattern or duplicates_only)
+        filters_active = bool(
+            fs.has_active_filters() or pattern or duplicates_only or mismatches_only
+        )
 
         # Evaluate the search filter state for the list
         search_filter = None
@@ -5528,11 +5573,14 @@ class ModsPanel(QWidget):
                     item_filtered = True
 
             # Check if the item should be filtered or hidden based on filter state
-            duplicate_filtered = duplicates_only and uuid not in duplicate_paths
-            if duplicate_filtered:
+            review_filtered = (duplicates_only and uuid not in duplicate_paths) or (
+                mismatches_only
+                and not self.metadata_controller.is_version_mismatch(uuid)
+            )
+            if review_filtered:
                 item_filtered = True
                 item.setSelected(False)
-            if filter_state or duplicate_filtered:
+            if filter_state or review_filtered:
                 item.setHidden(item_filtered)
                 if item_filtered:
                     item_data["hidden_by_filter"] = True
