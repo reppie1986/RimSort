@@ -189,16 +189,17 @@ class BaseModsPanel(QWidget):
 
         # Set up headers - checkbox column resizes to contents
         header = self.editor_table_view.horizontalHeader()
+        header.setDefaultSectionSize(160)
         header.setSectionResizeMode(
             ColumnIndex.CHECKBOX.value, QHeaderView.ResizeMode.ResizeToContents
         )
 
-        # Additional columns: use specified ResizeMode or default to Stretch
+        # Explicit modes are retained; ordinary columns can be resized by dragging.
         for column_index, column in enumerate(additional_columns):
             if isinstance(column, tuple):
                 resize_mode = column[1]
             else:
-                resize_mode = QHeaderView.ResizeMode.Stretch
+                resize_mode = QHeaderView.ResizeMode.Interactive
             header.setSectionResizeMode(
                 ColumnIndex.CHECKBOX.value + column_index + 1, resize_mode
             )
