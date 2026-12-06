@@ -196,7 +196,8 @@ def test_worker_only_unsubscribes_verified_workshop_copies_and_records_outcome(
     assert calls == ["12345"]
     saved = read_batches(worker.journal.parent)
     assert [record.state for record in saved] == ["unsubscribed", "failed"]
-    assert Path(saved[0].item.source).is_dir()  # Steam owns Workshop cleanup.
+    assert not Path(saved[0].item.source).exists()
+    assert tree_manifest(Path(saved[0].retained)) == saved[0].manifest
 
 
 def test_explicit_retry_rechecks_preserved_files_before_steam(
@@ -240,6 +241,53 @@ def test_invalid_journal_is_not_treated_as_verified(tmp_path: Path) -> None:
     (tmp_path / "broken.json").write_text('{"version": 2}')
     with pytest.raises(ValueError, match="Unsupported"):
         holding_jobs.read_batches(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    ["unknown", "changed_source", "changed_backup", "active", "missing", "locked"],
+)
+def test_workshop_cleanup_preserves_unconfirmed_changed_or_active_sources(
+    trees: tuple[Path, Path, Path, HoldingItem],
+    monkeypatch: pytest.MonkeyPatch,
+    qapp: QCoreApplication,
+    outcome: str,
+) -> None:
+    worker = make_worker(trees, monkeypatch)
+    source = Path(worker.records[0].item.source)
+
+    def fake_unsubscribe(records: list[HoldingRecord]) -> None:
+        record = records[0]
+        worker._state(
+            record, "unsubscribe_unknown" if outcome == "unknown" else "unsubscribed"
+        )
+        if outcome in {"changed_source", "changed_backup"}:
+            root = source if outcome == "changed_source" else Path(record.retained)
+            (root / "changed.xml").write_text("new content")
+        elif outcome == "active":
+            monkeypatch.setattr(
+                worker, "_guard", MagicMock(side_effect=ValueError("Now active"))
+            )
+        elif outcome == "missing":
+            holding_transfer.shutil.rmtree(source)  # Steam already cleaned up.
+        elif outcome == "locked":
+            monkeypatch.setattr(
+                holding_transfer.shutil,
+                "rmtree",
+                MagicMock(side_effect=PermissionError("locked")),
+            )
+
+    monkeypatch.setattr(worker, "_unsubscribe", fake_unsubscribe)
+    worker.run()
+    record = read_batches(worker.journal.parent)[0]
+    assert Path(record.retained).is_dir()
+    if outcome == "missing":
+        assert not source.exists() and record.state == "unsubscribed"
+    else:
+        assert source.is_dir()
+        assert record.state == (
+            "unsubscribe_unknown" if outcome == "unknown" else "cleanup_pending"
+        )
 
 
 @pytest.mark.parametrize("confirmed", [True, False])

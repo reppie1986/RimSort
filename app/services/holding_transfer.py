@@ -177,23 +177,39 @@ def remove_local_original(
 ) -> None:
     """Remove only a verified local source; preserve changed content for recovery."""
     if item.workshop:
-        raise ValueError("Workshop originals are removed by Steam")
+        raise ValueError("Workshop originals require confirmed unsubscribe cleanup")
+    remove_verified_original(
+        item, retained, manifest, (local, workshop), cancelled, checkpoint
+    )
+
+
+def remove_verified_original(
+    item: HoldingItem,
+    retained: Path,
+    manifest: Manifest,
+    roots: tuple[str, str],
+    cancelled: Callable[[], bool],
+    checkpoint: Callable[[Path], None] = lambda path: None,
+) -> None:
+    """Remove an unchanged original; callers must confirm Workshop unsubscribe first."""
+    local, workshop = roots
     source = validate_source(item, local, workshop)
     if tree_manifest(retained, cancelled) != manifest:
         raise ValueError("Retained copy changed; original was not removed")
     if tree_manifest(source, cancelled) != manifest:
-        raise ValueError("Local source changed; original was not removed")
+        raise ValueError("Source changed; original was not removed")
     quarantine = source.with_name(".rimsort-move-" + uuid4().hex)
     checkpoint(quarantine)
     source.rename(quarantine)
     try:
         if tree_manifest(quarantine, cancelled) != manifest:
-            raise ValueError("Local source changed while moving")
+            raise ValueError("Source changed while moving")
         if cancelled():
             raise InterruptedError("Holding transfer cancelled")
         plain(quarantine, directory=True)
-        if quarantine.parent != canonical(local):
-            raise ValueError("Local removal escaped its root")
+        expected = workshop if item.workshop else local
+        if quarantine.parent != canonical(expected):
+            raise ValueError("Original removal escaped its root")
         shutil.rmtree(quarantine)
     except BaseException:
         if quarantine.exists() and not source.exists():

@@ -6947,5 +6947,20 @@ Steam may leave original files until its cleanup completes.</source>
         <source>Stopping pending work. Submitted Steam requests may still complete; retained copies are kept.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Unsubscribed; original cleanup pending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Workshop ID: {0}
+Recovery path: {1}
+Details: {2}
+Unconfirmed, changed or locked originals are kept.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Review the exact sources and destinations in Show Details. Holding copies stay outside the normal mod list. Verified Workshop originals will be removed after unsubscribe is confirmed.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

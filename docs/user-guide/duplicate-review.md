@@ -51,10 +51,19 @@ identity are preserved for reference. **Open selected folder** opens a copy
 without installing it. A local copy carrying a Workshop ID remains a local
 transfer; only copies under the configured Workshop root are unsubscribed.
 
-Steam runs in a separate worker. A request is confirmed only when the item is
-absent from both the subscription list and subscribed-state flag. Original
-Workshop files may remain until Steam completes its cleanup. An unconfirmed
-request is shown as unconfirmed, with the verified Holding copy retained.
+Steam runs in a separate worker. Workshop downloads are suspended during the
+unsubscribe session and resumed when it ends. Requests are sent one at a time
+because the native wrapper has one unsubscribe callback slot. A requested
+unsubscribe requires a successful Steam reply and sustained absence from both
+the subscription list and subscribed-state flag before confirmation.
+
+After confirmation, RimSort rechecks that the source is inactive and unchanged,
+verifies the Holding copy again, then removes the original Workshop directory.
+Unconfirmed requests keep their originals. Modified, active or locked sources
+are retained with **Unsubscribed; original cleanup pending** in Holding.
+This prevents leftover originals from appearing as duplicates after refresh.
+Steam can briefly show a Workshop job while it refreshes subscriptions and
+processes removals; that does not necessarily mean it downloaded content.
 
 Cancel stops pending work; submitted Steam requests may still complete. Batch
 journals persist per instance in RimSort's data directory. Nothing resumes
@@ -62,6 +71,9 @@ automatically after restart. **Retry selected unsubscribe** explicitly retries
 verified Workshop records after rechecking the retained files. Failed or
 interrupted local moves show a recovery path in the details when applicable.
 Closing RimSort waits for the worker to stop; it never discards retained copies.
+Use this retry action for existing Holding records with leftover originals;
+it also retries cleanup and does not create another archive. Existing duplicate
+archives are kept for reference.
 
 ## Optional review window
 

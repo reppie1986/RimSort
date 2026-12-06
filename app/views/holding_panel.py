@@ -201,6 +201,9 @@ class HoldingPanel(QWidget):
             "unsubscribe_unknown": translate(
                 "HoldingPanel", "Unsubscribe unconfirmed; copy retained"
             ),
+            "cleanup_pending": translate(
+                "HoldingPanel", "Unsubscribed; original cleanup pending"
+            ),
             "interrupted": translate("HoldingPanel", "Interrupted; inspect details"),
             "failed": translate("HoldingPanel", "Failed; inspect details"),
         }
@@ -297,7 +300,7 @@ class HoldingPanel(QWidget):
             self.details.setPlainText(
                 translate(
                     "HoldingPanel",
-                    "Workshop ID: {0}\nRecovery path: {1}\nDetails: {2}\nSteam may leave original files until its cleanup completes.",
+                    "Workshop ID: {0}\nRecovery path: {1}\nDetails: {2}\nUnconfirmed, changed or locked originals are kept.",
                 ).format(record.item.workshop_id, record.recovery, record.detail)
             )
         else:
@@ -430,7 +433,7 @@ class HoldingPanel(QWidget):
         box.setInformativeText(
             translate(
                 "HoldingPanel",
-                "Review the exact sources and destinations in Show Details. Holding copies stay outside the normal mod list.",
+                "Review the exact sources and destinations in Show Details. Holding copies stay outside the normal mod list. Verified Workshop originals will be removed after unsubscribe is confirmed.",
             )
         )
         box.setDetailedText(preview)

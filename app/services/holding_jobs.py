@@ -18,6 +18,7 @@ from app.services.holding_transfer import (
     Manifest,
     preserve,
     remove_local_original,
+    remove_verified_original,
     tree_manifest,
     validate_destination,
 )
@@ -229,6 +230,32 @@ class HoldingWorker(QThread):
                         )
                     self._state(record, "unsubscribe_pending")
                 self._unsubscribe(pending)
+                for record in pending:
+                    if record.state != "unsubscribed":
+                        continue
+                    try:
+                        self._guard((record.item,))
+                        if Path(record.item.source).exists():
+
+                            def cleanup_checkpoint(
+                                path: Path, record: HoldingRecord = record
+                            ) -> None:
+                                record.recovery = str(path)
+                                self._save()
+
+                            remove_verified_original(
+                                record.item,
+                                Path(record.retained),
+                                record.manifest,
+                                (self.local, self.workshop),
+                                self.isInterruptionRequested,
+                                cleanup_checkpoint,
+                            )
+                        record.recovery = ""
+                        self._save()
+                    except Exception as exc:
+                        record.detail = f"{type(exc).__name__}: {exc}"
+                        self._state(record, "cleanup_pending")
             for record in self.records:
                 if record.state in {"queued", "copying"}:
                     record.state = "interrupted"
@@ -243,7 +270,7 @@ class HoldingWorker(QThread):
         process = context.Process(
             target=unsubscribe_preserved, args=(ids, self.libs, events)
         )
-        deadline = monotonic() + 60 + len(ids) * 0.15
+        deadline = monotonic() + 60 + len(ids) * 10
         try:
             process.start()
             done = False
