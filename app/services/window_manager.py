@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget
 
 import app.utils.constants as app_constants
 from app.controllers.metadata_controller import MetadataController
-from app.models.metadata.metadata_structure import AboutXmlMod
+from app.models.metadata.metadata_structure import AboutXmlMod, ScenarioMod
 from app.utils.ignore_manager import IgnoreManager
 
 
@@ -54,12 +54,13 @@ class WindowManager:
     def get_missing_packageid_paths(self) -> list[str]:
         """Identify mods lacking a valid Package ID in their About.xml.
 
-        Mods without an About.xml (non-AboutXmlMod) are considered to have
-        a missing package ID. AboutXmlMod instances are checked against the
-        default missing package ID constant.
+        Standalone scenarios do not require a package ID. Other non-AboutXmlMod
+        entries and AboutXmlMod instances with the default missing ID are flagged.
         """
         result: list[str] = []
         for path, mod in self._metadata_controller.mods_metadata.items():
+            if isinstance(mod, ScenarioMod):
+                continue
             if not isinstance(mod, AboutXmlMod):
                 # Non-AboutXmlMod mods inherently lack a package ID
                 result.append(path)
@@ -72,6 +73,8 @@ class WindowManager:
         ignored_mods = IgnoreManager.load_ignored_mods()
         result: list[str] = []
         for path, mod in self._metadata_controller.mods_metadata.items():
+            if isinstance(mod, ScenarioMod):
+                continue
             if mod.published_file_id is not None:
                 continue
             if isinstance(mod, AboutXmlMod):
